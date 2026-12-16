@@ -125,12 +125,12 @@ export default function Contatti() {
 
                         <span
                           className={`max-w-full break-words text-left text-sm font-bold leading-6 sm:text-right ${
-                            item.hours === "Chiuso"
+                            item.closed
                               ? "text-[#9b0232]"
                               : "text-[#3b2a24]"
                           }`}
                         >
-                          {item.hours}
+                          {item.hours.join(" · ")}
                         </span>
                       </div>
                     ))}

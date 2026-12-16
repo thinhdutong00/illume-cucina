@@ -87,11 +87,15 @@ export default function Footer() {
 
             <div className="mt-6 grid gap-3 text-sm text-[#3b2a24]/80 lg:grid-cols-2 lg:gap-x-7 xl:gap-x-9">
               <div className="space-y-3">
-                {openingHours.slice(0, 4).map(({ day, hours }) => (
+                {openingHours.slice(0, 4).map(({ day, hours, closed }) => (
                   <div key={day} className="flex justify-between gap-4 border-b border-[#3b2a24]/10 pb-2">
                     <span>{day}</span>
-                    <span className={`text-right font-bold ${hours === "Chiuso" ? "text-[#9b0232]" : ""}`}>
-                      {hours}
+                    <span className={`text-right font-bold ${closed ? "text-[#9b0232]" : ""}`}>
+                      {hours.map((line) => (
+                        <span key={line} className="block whitespace-nowrap">
+                          {line}
+                        </span>
+                      ))}
                     </span>
                   </div>
                 ))}
@@ -101,7 +105,13 @@ export default function Footer() {
                 {openingHours.slice(4).map(({ day, hours }) => (
                   <div key={day} className="flex justify-between gap-4 border-b border-[#3b2a24]/10 pb-2">
                     <span>{day}</span>
-                    <span className="text-right font-bold">{hours}</span>
+                    <span className="text-right font-bold">
+                      {hours.map((line) => (
+                        <span key={line} className="block whitespace-nowrap">
+                          {line}
+                        </span>
+                      ))}
+                    </span>
                   </div>
                 ))}
 

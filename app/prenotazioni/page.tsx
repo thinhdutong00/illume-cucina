@@ -8,8 +8,11 @@ import { useRouter } from "next/navigation";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import {
+  dinnerHours,
   dinnerSlots,
   getAvailableSlots,
+  lunchHours,
+  lunchSlots,
   isClosedDay,
   parseReservationDate,
 } from "../lib/restaurant-hours";
@@ -50,6 +53,9 @@ const initialForm: ReservationForm = {
 };
 
 const weekDays = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+
+const lunchRange = `${lunchHours.open}–${lunchHours.close}`;
+const dinnerRange = `${dinnerHours.open}–${dinnerHours.close}`;
 
 export default function Prenota() {
   return (
@@ -148,7 +154,7 @@ export default function Prenota() {
                 <InfoBox
                   icon={<Clock size={22} />}
                   title="Orari"
-                  text="Martedì–domenica · 18:30–23:30. Lunedì chiuso."
+                  text={`Martedì–domenica · pranzo ${lunchRange}, cena ${dinnerRange}. Lunedì chiuso.`}
                 />
 
                 <InfoBox
@@ -234,7 +240,9 @@ function ReservationMultiStepForm() {
     updateField("data", formatDateForInput(date));
     updateField("orario", "");
 
-    showNotice("In questo giorno siamo aperti a cena: 18:30–23:30.");
+    showNotice(
+      `In questo giorno siamo aperti a pranzo (${lunchRange}) e a cena (${dinnerRange}).`
+    );
   };
 
   const selectTime = (slot: string) => {
@@ -404,7 +412,7 @@ function ReservationMultiStepForm() {
             {step === 0 &&
               "Partiamo dal numero di persone. Per tavoli numerosi puoi comunque chiamarci direttamente."}
             {step === 1 &&
-              "Siamo aperti da martedì a domenica, dalle 18:30 alle 23:30. Il lunedì siamo chiusi."}
+              `Siamo aperti da martedì a domenica, a pranzo dalle ${lunchHours.open} alle ${lunchHours.close} e a cena dalle ${dinnerHours.open} alle ${dinnerHours.close}. Il lunedì siamo chiusi.`}
             {step === 2 &&
               "Lasciaci i dati per risponderti e confermare la disponibilità del tavolo."}
             {step === 3 &&
@@ -603,7 +611,10 @@ function ReservationMultiStepForm() {
                     Lunedì chiuso
                   </span>
                   <span className="rounded-full bg-[#3b2a24]/5 px-3 py-1">
-                    18:30 · 23:30
+                    Pranzo {lunchHours.open} · {lunchHours.close}
+                  </span>
+                  <span className="rounded-full bg-[#3b2a24]/5 px-3 py-1">
+                    Cena {dinnerHours.open} · {dinnerHours.close}
                   </span>
                 </div>
               </div>
@@ -623,6 +634,15 @@ function ReservationMultiStepForm() {
 
                   <Clock size={22} className="shrink-0 text-[#c9793f]" />
                 </div>
+
+                <TimeSlotGroup
+                  title="Pranzo"
+                  slots={lunchSlots}
+                  selectedTime={form.orario}
+                  selectedDate={selectedDate}
+                  availableSlots={availableSlots}
+                  onSelect={selectTime}
+                />
 
                 <TimeSlotGroup
                   title="Cena"

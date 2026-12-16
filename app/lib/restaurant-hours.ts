@@ -1,15 +1,27 @@
-export const openingHours = [
-  { day: "Lunedì", hours: "Chiuso" },
-  { day: "Martedì", hours: "18:30 – 23:30" },
-  { day: "Mercoledì", hours: "18:30 – 23:30" },
-  { day: "Giovedì", hours: "18:30 – 23:30" },
-  { day: "Venerdì", hours: "18:30 – 23:30" },
-  { day: "Sabato", hours: "18:30 – 23:30" },
-  { day: "Domenica", hours: "18:30 – 23:30" },
+// Orari presi dalla scheda Google di Illúme:
+// martedì–domenica pranzo 12:00–14:30 e cena 19:00–23:30, lunedì chiuso.
+export const lunchHours = { open: "12:00", close: "14:30" };
+export const dinnerHours = { open: "19:00", close: "23:30" };
+
+const openDayHours = [
+  `${lunchHours.open} – ${lunchHours.close}`,
+  `${dinnerHours.open} – ${dinnerHours.close}`,
 ];
 
+export const openingHours = [
+  { day: "Lunedì", hours: ["Chiuso"], closed: true },
+  { day: "Martedì", hours: openDayHours, closed: false },
+  { day: "Mercoledì", hours: openDayHours, closed: false },
+  { day: "Giovedì", hours: openDayHours, closed: false },
+  { day: "Venerdì", hours: openDayHours, closed: false },
+  { day: "Sabato", hours: openDayHours, closed: false },
+  { day: "Domenica", hours: openDayHours, closed: false },
+];
+
+// Ultima prenotazione 30 minuti prima della chiusura.
+export const lunchSlots = ["12:00", "12:30", "13:00", "13:30", "14:00"];
+
 export const dinnerSlots = [
-  "18:30",
   "19:00",
   "19:30",
   "20:00",
@@ -21,12 +33,14 @@ export const dinnerSlots = [
   "23:00",
 ];
 
+export const reservationSlots = [...lunchSlots, ...dinnerSlots];
+
 export function isClosedDay(date: Date) {
   return date.getDay() === 1;
 }
 
 export function getAvailableSlots(date: Date) {
-  return isClosedDay(date) ? [] : dinnerSlots;
+  return isClosedDay(date) ? [] : reservationSlots;
 }
 
 export function parseReservationDate(value: unknown): Date | null {
@@ -44,6 +58,11 @@ export function parseReservationDate(value: unknown): Date | null {
     : null;
 }
 
+function toMinutes(time: string) {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
 export function getRestaurantStatus(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Rome",
@@ -57,13 +76,24 @@ export function getRestaurantStatus(now = new Date()) {
   const weekday = part("weekday");
   const minutes = Number(part("hour")) * 60 + Number(part("minute"));
   const isMonday = weekday === "Mon";
-  const isOpen = !isMonday && minutes >= 18 * 60 + 30 && minutes < 23 * 60 + 30;
 
-  let nextOpen = "domani alle 18:30";
-  if (!isMonday && minutes < 18 * 60 + 30) {
-    nextOpen = "alle 18:30";
-  } else if (weekday === "Sun" && minutes >= 23 * 60 + 30) {
-    nextOpen = "martedì alle 18:30";
+  const lunchOpen = toMinutes(lunchHours.open);
+  const lunchClose = toMinutes(lunchHours.close);
+  const dinnerOpen = toMinutes(dinnerHours.open);
+  const dinnerClose = toMinutes(dinnerHours.close);
+
+  const isOpen =
+    !isMonday &&
+    ((minutes >= lunchOpen && minutes < lunchClose) ||
+      (minutes >= dinnerOpen && minutes < dinnerClose));
+
+  let nextOpen = `domani alle ${lunchHours.open}`;
+  if (!isMonday && minutes < lunchOpen) {
+    nextOpen = `alle ${lunchHours.open}`;
+  } else if (!isMonday && minutes >= lunchClose && minutes < dinnerOpen) {
+    nextOpen = `alle ${dinnerHours.open}`;
+  } else if (weekday === "Sun" && minutes >= dinnerClose) {
+    nextOpen = `martedì alle ${lunchHours.open}`;
   }
 
   return {
